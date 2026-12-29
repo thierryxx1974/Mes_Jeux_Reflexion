@@ -1,0 +1,2797 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>L'Atelier des Jeux — Mots Croisés, Fléchés, Sudoku & Mahjong</title>
+  <style>
+    :root {
+      --bg: #f6f1e9;
+      --bg-elev: #fffdf9;
+      --bg-soft: #ede5d8;
+      --bg-hover: #e4dac9;
+      --text: #1f242d;
+      --text-muted: #5d6470;
+      --border: #d8ccb8;
+      --accent: #c96f2d;
+      --accent-hover: #b35e22;
+      --accent-soft: #fae9da;
+      --blue: #2563eb;
+      --blue-soft: #dbeafe;
+      --green: #059669;
+      --green-soft: #d1fae5;
+      --yellow: #b45309;
+      --yellow-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --shadow: 0 8px 28px rgba(31, 36, 45, 0.08);
+      --shadow-sm: 0 2px 10px rgba(31, 36, 45, 0.06);
+      --radius: 14px;
+      --cell-bg: #ffffff;
+      --cell-black: #232833;
+      --cell-clue: #ebe2d2;
+      --cell-active: #fde68a;
+      --cell-word: #fef3c7;
+      --cell-same: #e0e7ff;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #11151d;
+      --bg-elev: #1a202c;
+      --bg-soft: #252d3d;
+      --bg-hover: #2f394d;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --blue: #60a5fa;
+      --blue-soft: rgba(59, 130, 246, 0.2);
+      --green: #34d399;
+      --green-soft: rgba(16, 185, 129, 0.18);
+      --yellow: #fbbf24;
+      --yellow-soft: rgba(245, 158, 11, 0.18);
+      --red: #f87171;
+      --red-soft: rgba(239, 68, 68, 0.2);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+      --cell-bg: #1e2636;
+      --cell-black: #0b0e14;
+      --cell-clue: #2a3447;
+      --cell-active: #854d0e;
+      --cell-word: #3b2f16;
+      --cell-same: #1e3a8a;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 10px 14px;
+    }
+
+    .topbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #e69d45);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      box-shadow: 0 3px 10px rgba(201, 111, 45, 0.35);
+    }
+
+    .controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .select-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    select.ui-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--bg-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 30px 8px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    select.ui-select:focus {
+      border-color: var(--accent);
+    }
+
+    .select-arrow {
+      position: absolute;
+      right: 10px;
+      pointer-events: none;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .diff-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .diff-easy {
+      background: var(--green-soft);
+      color: var(--green);
+      border-color: var(--green);
+    }
+
+    .diff-medium {
+      background: var(--yellow-soft);
+      color: var(--yellow);
+      border-color: var(--yellow);
+    }
+
+    .diff-hard {
+      background: var(--red-soft);
+      color: var(--red);
+      border-color: var(--red);
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.1s, background 0.2s, border-color 0.2s;
+    }
+
+    .btn:hover {
+      background: var(--bg-hover);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-active {
+      background: var(--blue-soft);
+      color: var(--blue);
+      border-color: var(--blue);
+    }
+
+    .timer-pill {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 0.9rem;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 10px;
+      min-width: 72px;
+      text-align: center;
+    }
+
+    /* Main Layout */
+    .main {
+      max-width: 1220px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 14px 40px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .subbar {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .subbar-left, .subbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .game-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .game-layout.has-sidebar {
+        grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
+      }
+    }
+
+    .card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .board-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: auto;
+      width: 100%;
+    }
+
+    .board-canvas-wrap {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+    }
+
+    /* Ink overlay canvas for freehand writing */
+    #inkOverlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 15;
+      touch-action: none;
+      pointer-events: none;
+      border-radius: 8px;
+    }
+
+    #inkOverlay.active {
+      pointer-events: auto;
+      cursor: crosshair;
+      box-shadow: inset 0 0 0 2px var(--accent);
+    }
+
+    /* Crossword & Arrowword Grid */
+    .cw-grid {
+      display: grid;
+      gap: 2px;
+      background: var(--border);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin: 0 auto;
+    }
+
+    .cw-cell {
+      width: clamp(28px, 6.2vw, 44px);
+      height: clamp(28px, 6.2vw, 44px);
+      background: var(--cell-bg);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: clamp(0.85rem, 2.2vw, 1.2rem);
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+      text-transform: uppercase;
+    }
+
+    .cw-cell.black {
+      background: var(--cell-black);
+      cursor: default;
+    }
+
+    .cw-cell.clue {
+      background: var(--cell-clue);
+      color: var(--text);
+      font-weight: 600;
+      font-size: clamp(0.45rem, 1vw, 0.56rem);
+      line-height: 1.05;
+      padding: 2px;
+      text-align: center;
+      text-transform: none;
+      cursor: default;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1px;
+      overflow: hidden;
+    }
+
+    .aw-clue-item {
+      cursor: pointer;
+      padding: 1px 2px;
+      border-radius: 3px;
+      width: 100%;
+    }
+
+    .aw-clue-item:hover {
+      background: var(--accent-soft);
+    }
+
+    .cw-cell.in-word {
+      background: var(--cell-word);
+    }
+
+    .cw-cell.active {
+      background: var(--cell-active);
+      box-shadow: inset 0 0 0 2px var(--accent);
+      z-index: 2;
+    }
+
+    .cw-cell.error {
+      color: var(--red);
+    }
+
+    .cw-cell.correct {
+      color: var(--green);
+    }
+
+    .cw-num {
+      position: absolute;
+      top: 1px;
+      left: 3px;
+      font-size: 0.56rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      line-height: 1;
+    }
+
+    .clues-panel {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      max-height: 540px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    @media (min-width: 640px) and (max-width: 959px) {
+      .clues-panel {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .clue-group h3 {
+      margin: 0 0 8px;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+
+    .clue-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .clue-item {
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: var(--bg-soft);
+      font-size: 0.85rem;
+      line-height: 1.3;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .clue-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .clue-item.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .active-clue-banner {
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Sudoku */
+    .su-grid {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      width: min(100%, 450px);
+      aspect-ratio: 1 / 1;
+      border: 3px solid var(--text);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--border);
+      margin: 0 auto;
+    }
+
+    .su-cell {
+      background: var(--cell-bg);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.05rem, 3.6vw, 1.55rem);
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+      color: var(--blue);
+    }
+
+    .su-cell.box-right {
+      border-right: 2.5px solid var(--text);
+    }
+
+    .su-cell.box-bottom {
+      border-bottom: 2.5px solid var(--text);
+    }
+
+    .su-cell:nth-child(9n) {
+      border-right: none;
+    }
+
+    .su-cell.given {
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    .su-cell.related {
+      background: var(--cell-word);
+    }
+
+    .su-cell.same-num {
+      background: var(--cell-same);
+    }
+
+    .su-cell.active {
+      background: var(--cell-active);
+      box-shadow: inset 0 0 0 2px var(--accent);
+    }
+
+    .su-cell.error {
+      color: var(--red);
+      background: var(--red-soft);
+    }
+
+    .su-notes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      width: 100%;
+      height: 100%;
+      padding: 2px;
+      font-size: 0.56rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      align-items: center;
+      justify-items: center;
+      line-height: 1;
+    }
+
+    .numpad {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+      width: min(100%, 450px);
+    }
+
+    .numpad .btn {
+      justify-content: center;
+      padding: 12px 6px;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    /* Mahjong */
+    .mj-board-wrap {
+      width: 100%;
+      overflow: auto;
+      display: flex;
+      justify-content: center;
+      padding: 10px 4px;
+    }
+
+    .mj-board {
+      position: relative;
+      margin: 0 auto;
+    }
+
+    .mj-tile {
+      position: absolute;
+      width: 48px;
+      height: 62px;
+      border-radius: 9px;
+      background: linear-gradient(160deg, #fffdf8 0%, #f1e6d2 100%);
+      border: 1.5px solid #b5a387;
+      box-shadow: 2px 4px 0 #9f8d71, 3px 6px 10px rgba(0,0,0,0.22);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.12s, box-shadow 0.12s, opacity 0.15s;
+    }
+
+    .mj-tile.blocked {
+      filter: brightness(0.84);
+      cursor: not-allowed;
+    }
+
+    .mj-tile:not(.blocked):hover {
+      transform: translateY(-2px);
+    }
+
+    .mj-tile.selected {
+      background: linear-gradient(160deg, #fef3c7 0%, #fde68a 100%);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(201, 111, 45, 0.35), 2px 4px 0 #a35a1d;
+      transform: translateY(-4px);
+    }
+
+    .mj-tile.hint {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.45), 2px 4px 0 #047857;
+    }
+
+    .mj-sym {
+      font-size: 1.55rem;
+      line-height: 1;
+    }
+
+    .mj-sub {
+      font-size: 0.62rem;
+      font-weight: 800;
+      margin-top: 2px;
+      opacity: 0.85;
+    }
+
+    /* Handwriting Drawer / Pad */
+    .hw-panel {
+      background: var(--bg-elev);
+      border: 2px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hw-panel.open {
+      display: flex;
+    }
+
+    .hw-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hw-canvas-box {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      height: 170px;
+      margin: 0 auto;
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      background-color: #fffef9;
+      background-image:
+        linear-gradient(to bottom, transparent 48%, rgba(37, 99, 235, 0.25) 49%, rgba(37, 99, 235, 0.25) 50%, transparent 51%),
+        linear-gradient(to bottom, transparent 78%, rgba(220, 38, 38, 0.2) 79%, rgba(220, 38, 38, 0.2) 80%, transparent 81%);
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    #hwPad {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .hw-suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 34px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1f242d;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s, transform 0.22s;
+      z-index: 80;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      backdrop-filter: blur(3px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 24px;
+      max-width: 390px;
+      width: 100%;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .modal h2 {
+      margin: 8px 0 6px;
+      font-size: 1.5rem;
+    }
+
+    .modal-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 18px 0;
+    }
+
+    .stat-box {
+      background: var(--bg-soft);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .stat-label {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .stat-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">✦</div>
+        <span>L'Atelier des Jeux</span>
+      </div>
+
+      <div class="controls-group">
+        <div class="select-wrap">
+          <select id="gameSelect" class="ui-select" aria-label="Choisir un jeu">
+            <option value="crossword">🧩 Mots Croisés</option>
+            <option value="arrowword">➡️ Mots Fléchés</option>
+            <option value="sudoku">🔢 Sudoku</option>
+            <option value="mahjong">🀄 Mahjong Solitaire</option>
+          </select>
+          <span class="select-arrow">▼</span>
+        </div>
+
+        <div class="select-wrap">
+          <select id="difficultySelect" class="ui-select" aria-label="Choisir la difficulté">
+            <option value="easy">🟢 Facile</option>
+            <option value="medium">🟡 Moyen</option>
+            <option value="hard">🔴 Difficile</option>
+          </select>
+          <span class="select-arrow">▼</span>
+        </div>
+
+        <span id="difficultyBadge" class="diff-badge diff-medium">🟡 Moyen</span>
+      </div>
+
+      <div class="controls-group">
+        <button id="inputModeBtn" type="button" class="btn" title="Basculer entre Clavier et Manuscrit">
+          <span id="inputModeIcon">⌨️</span>
+          <span id="inputModeText">Clavier</span>
+        </button>
+
+        <div id="timerDisplay" class="timer-pill" title="Temps écoulé">00:00</div>
+
+        <button id="newGameBtn" type="button" class="btn btn-primary">↻ Nouvelle partie</button>
+
+        <button id="themeBtn" type="button" class="btn" title="Changer le thème">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="subbar">
+      <div id="subLeft" class="subbar-left"></div>
+      <div id="subRight" class="subbar-right"></div>
+    </div>
+
+    <!-- Handwriting Panel -->
+    <section id="hwPanel" class="hw-panel" aria-label="Zone d'écriture manuscrite">
+      <div class="hw-header">
+        <div class="controls-group">
+          <strong>✍️ Mode Manuscrit</strong>
+          <button id="hwSubPadBtn" type="button" class="btn btn-active">Ardoise intelligente</button>
+          <button id="hwSubInkBtn" type="button" class="btn">Encre libre sur grille</button>
+        </div>
+        <div id="hwPadControls" class="controls-group">
+          <button id="hwClearPadBtn" type="button" class="btn">Effacer</button>
+          <button id="hwRecognizeBtn" type="button" class="btn btn-primary">Valider</button>
+        </div>
+        <div id="hwInkControls" class="controls-group" style="display:none;">
+          <button id="hwPenBtn" type="button" class="btn btn-active">🖊 Stylo</button>
+          <button id="hwEraserBtn" type="button" class="btn">🧽 Gomme</button>
+          <button id="hwClearInkBtn" type="button" class="btn">Tout effacer</button>
+        </div>
+      </div>
+
+      <div id="hwPadArea">
+        <div class="hw-canvas-box">
+          <canvas id="hwPad"></canvas>
+        </div>
+        <div id="hwSuggestions" class="hw-suggestions">
+          <span style="font-size:0.84rem; color:var(--text-muted);">Dessinez une lettre (A–Z) ou un chiffre (1–9) pour le Sudoku.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Active Game Area -->
+    <div id="gameLayout" class="game-layout">
+      <section class="card board-stage">
+        <div id="activeClueBanner" class="active-clue-banner" style="display:none;"></div>
+        <div id="boardWrap" class="board-canvas-wrap">
+          <div id="boardContainer"></div>
+          <canvas id="inkOverlay"></canvas>
+        </div>
+        <div id="belowBoardControls"></div>
+      </section>
+
+      <aside id="sidebarCard" class="card" style="display:none;">
+        <div id="sidebarContent"></div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Victory Modal -->
+  <div id="victoryModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div style="font-size:2.8rem;">🏆</div>
+      <h2 id="victoryTitle">Bravo !</h2>
+      <p id="victorySubtitle" style="margin:0; color:var(--text-muted); font-size:0.95rem;"></p>
+      <div class="modal-stats">
+        <div class="stat-box">
+          <div class="stat-label">Temps</div>
+          <div id="victoryTime" class="stat-val">00:00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Record</div>
+          <div id="victoryBest" class="stat-val">--:--</div>
+        </div>
+      </div>
+      <div class="controls-group" style="justify-content:center;">
+        <button id="victoryCloseBtn" type="button" class="btn">Fermer</button>
+        <button id="victoryNewBtn" type="button" class="btn btn-primary">↻ Rejouer</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         1. DICTIONNAIRE FRANÇAIS INTÉGRÉ
+      ===================================================================== */
+      const DICT = [
+        { word: 'AMI', clue: 'Compagnon fidèle' },
+        { word: 'ART', clue: 'Création esthétique' },
+        { word: 'BLE', clue: 'Céréale à pain' },
+        { word: 'BOIS', clue: 'Matière des arbres' },
+        { word: 'BON', clue: 'De qualité' },
+        { word: 'BUS', clue: 'Transport urbain' },
+        { word: 'CAP', clue: 'Pointe côtière' },
+        { word: 'CAR', clue: 'Autobus de voyage' },
+        { word: 'CLE', clue: 'Ouvre la serrure' },
+        { word: 'COL', clue: 'Passage de montagne' },
+        { word: 'COQ', clue: 'Chante le matin' },
+        { word: 'COU', clue: 'Porte la tête' },
+        { word: 'CRI', clue: 'Voix très forte' },
+        { word: 'CRU', clue: 'Non cuit' },
+        { word: 'DOS', clue: 'Arrière du corps' },
+        { word: 'DUC', clue: 'Titre de noblesse' },
+        { word: 'DUR', clue: 'Difficile ou solide' },
+        { word: 'EAU', clue: 'Liquide vital' },
+        { word: 'ECU', clue: 'Ancienne monnaie' },
+        { word: 'ELU', clue: 'Choisi par vote' },
+        { word: 'ETE', clue: 'Saison chaude' },
+        { word: 'FEE', clue: 'Être magique' },
+        { word: 'FER', clue: 'Métal solide' },
+        { word: 'FEU', clue: 'Source de flammes' },
+        { word: 'FIL', clue: 'Sert à coudre' },
+        { word: 'FIN', clue: 'Dernière partie' },
+        { word: 'FOI', clue: 'Croyance profonde' },
+        { word: 'FOU', clue: 'Dénué de raison' },
+        { word: 'GAZ', clue: 'État fluide' },
+        { word: 'GEL', clue: 'Froid intense' },
+        { word: 'ILE', clue: 'Terre entourée d’eau' },
+        { word: 'JEU', clue: 'Activité ludique' },
+        { word: 'JUS', clue: 'Boisson pressée' },
+        { word: 'LAC', clue: 'Étendue d’eau douce' },
+        { word: 'LOI', clue: 'Règle officielle' },
+        { word: 'LOT', clue: 'Prix d’un tirage' },
+        { word: 'MAI', clue: 'Cinquième mois' },
+        { word: 'MAL', clue: 'Contraire de bien' },
+        { word: 'MER', clue: 'Vaste eau salée' },
+        { word: 'MIE', clue: 'Cœur du pain' },
+        { word: 'MOT', clue: 'Unité de langage' },
+        { word: 'MUR', clue: 'Paroi de pierre' },
+        { word: 'NEZ', clue: 'Organe de l’odorat' },
+        { word: 'NID', clue: 'Refuge d’oiseau' },
+        { word: 'NOM', clue: 'Désigne une personne' },
+        { word: 'NUI', clue: 'Fait du tort' },
+        { word: 'OIE', clue: 'Oiseau de basse-cour' },
+        { word: 'ORD', clue: 'Sale (ancien)' },
+        { word: 'ORS', clue: 'Métaux précieux' },
+        { word: 'OSER', clue: 'Avoir le courage' },
+        { word: 'PAIN', clue: 'Aliment du boulanger' },
+        { word: 'PAIX', clue: 'Absence de guerre' },
+        { word: 'PARC', clue: 'Grand jardin public' },
+        { word: 'PAYS', clue: 'Nation souveraine' },
+        { word: 'PEUR', clue: 'Vive inquiétude' },
+        { word: 'PIED', clue: 'Bout de la jambe' },
+        { word: 'PLAN', clue: 'Schéma d’un projet' },
+        { word: 'PLAT', clue: 'Sans relief' },
+        { word: 'PONT', clue: 'Relie deux rives' },
+        { word: 'PORT', clue: 'Abri des bateaux' },
+        { word: 'POT', clue: 'Petit récipient' },
+        { word: 'PRIX', clue: 'Valeur marchande' },
+        { word: 'PUIS', clue: 'Ensuite' },
+        { word: 'QUAI', clue: 'Bord d’un port' },
+        { word: 'RAME', clue: 'Sert à pagayer' },
+        { word: 'RANG', clue: 'Alignement' },
+        { word: 'RARE', clue: 'Peu fréquent' },
+        { word: 'REVE', clue: 'Songe de nuit' },
+        { word: 'RIRE', clue: 'Exprimer sa joie' },
+        { word: 'RIVE', clue: 'Bord d’un cours d’eau' },
+        { word: 'ROBE', clue: 'Vêtement féminin' },
+        { word: 'ROLE', clue: 'Part d’un acteur' },
+        { word: 'ROSE', clue: 'Fleur odorante' },
+        { word: 'ROUE', clue: 'Tourne sous la voiture' },
+        { word: 'RUE', clue: 'Voie urbaine' },
+        { word: 'SAC', clue: 'Sert à porter' },
+        { word: 'SAGE', clue: 'Raisonnable' },
+        { word: 'SEL', clue: 'Condiment marin' },
+        { word: 'SOIE', clue: 'Tissu précieux' },
+        { word: 'SOIR', clue: 'Fin de journée' },
+        { word: 'SOL', clue: 'Surface de la terre' },
+        { word: 'SON', clue: 'Onde audible' },
+        { word: 'SUD', clue: 'Point cardinal' },
+        { word: 'SUR', clue: 'Certain ou acide' },
+        { word: 'TAUX', clue: 'Pourcentage appliqué' },
+        { word: 'THE', clue: 'Infusion asiatique' },
+        { word: 'TIR', clue: 'Lancer vers une cible' },
+        { word: 'TOIT', clue: 'Couvre la maison' },
+        { word: 'TOUR', clue: 'Édifice élevé' },
+        { word: 'TRAM', clue: 'Train des villes' },
+        { word: 'TRIE', clue: 'Classe avec soin' },
+        { word: 'TUBE', clue: 'Cylindre creux' },
+        { word: 'UNIE', clue: 'Mise ensemble' },
+        { word: 'URNE', clue: 'Boîte de vote' },
+        { word: 'USEE', clue: 'Abîmée par l’usage' },
+        { word: 'VASE', clue: 'Reçoit des fleurs' },
+        { word: 'VELO', clue: 'Cycle à pédales' },
+        { word: 'VENT', clue: 'Air en mouvement' },
+        { word: 'VER', clue: 'Petit invertébré' },
+        { word: 'VERT', clue: 'Couleur de l’herbe' },
+        { word: 'VIDE', clue: 'Sans contenu' },
+        { word: 'VIE', clue: 'Existence' },
+        { word: 'VIN', clue: 'Boisson du raisin' },
+        { word: 'VOIX', clue: 'Son des cordes vocales' },
+        { word: 'VOLE', clue: 'Se déplace en l’air' },
+        { word: 'VUE', clue: 'Sens visuel' },
+        { word: 'ZONE', clue: 'Secteur délimité' },
+        { word: 'ABRIC', clue: 'Lieu protégé' },
+        { word: 'ACIER', clue: 'Alliage de fer' },
+        { word: 'AIGLE', clue: 'Grand rapace' },
+        { word: 'ALBUM', clue: 'Recueil d’images' },
+        { word: 'AMOUR', clue: 'Vive affection' },
+        { word: 'ARBRE', clue: 'Grand végétal boisé' },
+        { word: 'ARMES', clue: 'Outils de combat' },
+        { word: 'AVION', clue: 'Aéronef à ailes' },
+        { word: 'BALAI', clue: 'Sert à nettoyer le sol' },
+        { word: 'BALLE', clue: 'Petite sphère de jeu' },
+        { word: 'BANDE', clue: 'Ruban étroit' },
+        { word: 'BARBE', clue: 'Poils du menton' },
+        { word: 'BARRE', clue: 'Tige rigide' },
+        { word: 'BIJOU', clue: 'Objet précieux' },
+        { word: 'BLANC', clue: 'Couleur de la neige' },
+        { word: 'BOITE', clue: 'Récipient fermé' },
+        { word: 'BONNE', clue: 'De grande qualité' },
+        { word: 'BOULE', clue: 'Objet rond' },
+        { word: 'BOURG', clue: 'Petit village' },
+        { word: 'BRUIT', clue: 'Ensemble de sons' },
+        { word: 'CABLE', clue: 'Gros fil conducteur' },
+        { word: 'CADRE', clue: 'Entoure un tableau' },
+        { word: 'CARRE', clue: 'Quatre côtés égaux' },
+        { word: 'CARTE', clue: 'Plan géographique' },
+        { word: 'CAUSE', clue: 'Origine d’un fait' },
+        { word: 'CHAUD', clue: 'Température élevée' },
+        { word: 'CHIEN', clue: 'Meilleur ami de l’homme' },
+        { word: 'CHOIX', clue: 'Action de préférer' },
+        { word: 'CLAIR', clue: 'Bien éclairé' },
+        { word: 'COEUR', clue: 'Organe vital' },
+        { word: 'CONTE', clue: 'Récit merveilleux' },
+        { word: 'CORDE', clue: 'Lien torsadé' },
+        { word: 'COURS', clue: 'Leçon scolaire' },
+        { word: 'CREME', clue: 'Produit laitier doux' },
+        { word: 'CROIX', clue: 'Forme en X ou +' },
+        { word: 'DANCE', clue: 'Art du rythme (angl.)' },
+        { word: 'DANSE', clue: 'Art de bouger en musique' },
+        { word: 'DEBUT', clue: 'Commencement' },
+        { word: 'DENTS', clue: 'Servent à mâcher' },
+        { word: 'DOIGT', clue: 'Extrémité de la main' },
+        { word: 'DROIT', clue: 'Sans courbe' },
+        { word: 'ECART', clue: 'Distance entre deux' },
+        { word: 'ECOLE', clue: 'Lieu d’instruction' },
+        { word: 'ECRAN', clue: 'Surface d’affichage' },
+        { word: 'EFFET', clue: 'Résultat produit' },
+        { word: 'ETAGE', clue: 'Niveau d’un bâtiment' },
+        { word: 'ETANG', clue: 'Petite étendue d’eau' },
+        { word: 'FABLE', clue: 'Récit moral' },
+        { word: 'FEMME', clue: 'Adulte de sexe féminin' },
+        { word: 'FERME', clue: 'Domaine agricole' },
+        { word: 'FLEUR', clue: 'Organe coloré des plantes' },
+        { word: 'FORCE', clue: 'Puissance physique' },
+        { word: 'FORET', clue: 'Vaste ensemble d’arbres' },
+        { word: 'FORME', clue: 'Aspect extérieur' },
+        { word: 'FROID', clue: 'Manque de chaleur' },
+        { word: 'FRUIT', clue: 'Produit sucré d’un arbre' },
+        { word: 'GARDE', clue: 'Veille sur un lieu' },
+        { word: 'GENOU', clue: 'Articulation de la jambe' },
+        { word: 'GLACE', clue: 'Eau solidifiée' },
+        { word: 'GRAND', clue: 'De haute taille' },
+        { word: 'GUIDE', clue: 'Accompagne le visiteur' },
+        { word: 'HERBE', clue: 'Plante des prairies' },
+        { word: 'HEURE', clue: 'Soixante minutes' },
+        { word: 'HIVER', clue: 'Saison la plus froide' },
+        { word: 'HOTEL', clue: 'Établissement pour dormir' },
+        { word: 'IMAGE', clue: 'Représentation visuelle' },
+        { word: 'JARDIN', clue: 'Espace fleuri' },
+        { word: 'JAUNE', clue: 'Couleur du citron' },
+        { word: 'JOUET', clue: 'Objet pour enfant' },
+        { word: 'LANCE', clue: 'Projette en avant' },
+        { word: 'LAPIN', clue: 'Mammifère à longues oreilles' },
+        { word: 'LARGE', clue: 'Pas étroit' },
+        { word: 'LETTRE', clue: 'Signe de l’alphabet' },
+        { word: 'LIGNE', clue: 'Trait continu' },
+        { word: 'LIVRE', clue: 'Ouvrage imprimé' },
+        { word: 'LOCAL', clue: 'De la région' },
+        { word: 'LOISIR', clue: 'Temps libre agréable' },
+        { word: 'LUMIERE', clue: 'Clarté naturelle' },
+        { word: 'MAISON', clue: 'Lieu d’habitation' },
+        { word: 'MAMAN', clue: 'Mère aimée' },
+        { word: 'MARIN', clue: 'Homme de mer' },
+        { word: 'MATIN', clue: 'Début de journée' },
+        { word: 'MERCI', clue: 'Mot de gratitude' },
+        { word: 'MONDE', clue: 'Ensemble de la Terre' },
+        { word: 'MOULE', clue: 'Donne une forme' },
+        { word: 'NEIGE', clue: 'Flocons d’hiver' },
+        { word: 'NUAGE', clue: 'Amas de vapeur au ciel' },
+        { word: 'OCEAN', clue: 'Immense mer' },
+        { word: 'OMBRE', clue: 'Zone sans soleil' },
+        { word: 'ORAGE', clue: 'Pluie avec tonnerre' },
+        { word: 'ORDRE', clue: 'Organisation' },
+        { word: 'OUTIL', clue: 'Instrument de travail' },
+        { word: 'PAPIER', clue: 'Feuille à écrire' },
+        { word: 'PAROLE', clue: 'Mot prononcé' },
+        { word: 'PECHE', clue: 'Fruit velouté' },
+        { word: 'PENSEE', clue: 'Idée de l’esprit' },
+        { word: 'PIANO', clue: 'Instrument à touches' },
+        { word: 'PIERRE', clue: 'Matière minérale dure' },
+        { word: 'PLAGE', clue: 'Sable au bord de mer' },
+        { word: 'PLANTE', clue: 'Être végétal' },
+        { word: 'PLUIE', clue: 'Eau venant du ciel' },
+        { word: 'PLUME', clue: 'Couvre l’oiseau' },
+        { word: 'POEME', clue: 'Texte en vers' },
+        { word: 'POINT', clue: 'Petite marque ronde' },
+        { word: 'POMME', clue: 'Fruit du pommier' },
+        { word: 'PORTE', clue: 'Ferme une entrée' },
+        { word: 'POULE', clue: 'Oiseau de ferme' },
+        { word: 'ROUTE', clue: 'Voie de circulation' },
+        { word: 'RUBAN', clue: 'Bande de tissu fine' },
+        { word: 'SABLE', clue: 'Grains de plage' },
+        { word: 'SAISON', clue: 'Quart de l’année' },
+        { word: 'SALON', clue: 'Pièce de séjour' },
+        { word: 'SANTE', clue: 'Bon état physique' },
+        { word: 'SAVON', clue: 'Produit pour se laver' },
+        { word: 'SCENE', clue: 'Plateau de théâtre' },
+        { word: 'SECRET', clue: 'Chose cachée' },
+        { word: 'SOLEIL', clue: 'Étoile du jour' },
+        { word: 'SONGE', clue: 'Rêve nocturne' },
+        { word: 'SOUPE', clue: 'Potage chaud' },
+        { word: 'SPORT', clue: 'Activité physique' },
+        { word: 'SUCRE', clue: 'Saveur douce' },
+        { word: 'TABLE', clue: 'Meuble à repas' },
+        { word: 'TASSE', clue: 'Sert pour le café' },
+        { word: 'TEMPS', clue: 'Durée qui passe' },
+        { word: 'TERRE', clue: 'Notre planète' },
+        { word: 'TIGRE', clue: 'Félin rayé' },
+        { word: 'TRAIN', clue: 'Convoi sur rails' },
+        { word: 'VALLEE', clue: 'Creux entre montagnes' },
+        { word: 'VERRE', clue: 'Récipient transparent' },
+        { word: 'VILLE', clue: 'Grande agglomération' },
+        { word: 'VOYAGE', clue: 'Déplacement lointain' },
+        { word: 'WAGON', clue: 'Voiture de train' },
+        { word: 'ZEBRE', clue: 'Équidé rayé' },
+        { word: 'AVENUE', clue: 'Large voie bordée' },
+        { word: 'BALLON', clue: 'Sphère gonflée' },
+        { word: 'BATEAU', clue: 'Vogue sur l’eau' },
+        { word: 'BOUGIE', clue: 'Donne une flamme douce' },
+        { word: 'CADEAU', clue: 'Présent offert' },
+        { word: 'CAHIER', clue: 'Sert aux devoirs' },
+        { word: 'CAMION', clue: 'Véhicule de transport' },
+        { word: 'CANARD', clue: 'Oiseau aquatique' },
+        { word: 'CHAISE', clue: 'Meuble pour s’asseoir' },
+        { word: 'CHAMBRE', clue: 'Pièce pour dormir' },
+        { word: 'CHAPEAU', clue: 'Couvre la tête' },
+        { word: 'CHATEAU', clue: 'Demeure fortifiée' },
+        { word: 'CHEMIN', clue: 'Sentier de promenade' },
+        { word: 'CHEVAL', clue: 'Animal de course' },
+        { word: 'CHOCOLAT', clue: 'Douceur au cacao' },
+        { word: 'CINEMA', clue: 'Salle du septième art' },
+        { word: 'CITRON', clue: 'Agrume jaune acide' },
+        { word: 'CLOCHE', clue: 'Tinte dans le clocher' },
+        { word: 'COUSSIN', clue: 'Appui moelleux' },
+        { word: 'COUTEAU', clue: 'Outil à lame' },
+        { word: 'CRAYON', clue: 'Sert à dessiner' },
+        { word: 'CUISINE', clue: 'Pièce des repas' },
+        { word: 'DESSIN', clue: 'Représentation tracée' },
+        { word: 'DRAPEAU', clue: 'Emblème d’un pays' },
+        { word: 'ETOILE', clue: 'Astre brillant' },
+        { word: 'FAMILLE', clue: 'Groupe des proches' },
+        { word: 'FENETRE', clue: 'Ouverture vitrée' },
+        { word: 'FEUILLE', clue: 'Partie verte d’un arbre' },
+        { word: 'FONTAINE', clue: 'Source aménagée' },
+        { word: 'FROMAGE', clue: 'Spécialité laitière' },
+        { word: 'GATEAU', clue: 'Pâtisserie sucrée' },
+        { word: 'GUITARE', clue: 'Instrument à cordes' },
+        { word: 'HISTOIRE', clue: 'Récit du passé' },
+        { word: 'HORLOGE', clue: 'Indique l’heure' },
+        { word: 'INSPECT', clue: 'Examine avec soin' },
+        { word: 'JOURNEE', clue: 'Du matin au soir' },
+        { word: 'LANGAGE', clue: 'Système de mots' },
+        { word: 'LANTERNE', clue: 'Lampe portative' },
+        { word: 'LECTURE', clue: 'Action de lire' },
+        { word: 'MAITRE', clue: 'Enseignant respecté' },
+        { word: 'MANTEAU', clue: 'Vêtement d’hiver' },
+        { word: 'MARCHE', clue: 'Lieu de vente' },
+        { word: 'MONTAGNE', clue: 'Grand relief terrestre' },
+        { word: 'MUSIQUE', clue: 'Art des sons' },
+        { word: 'NAVIRE', clue: 'Grand bateau de mer' },
+        { word: 'OISEAU', clue: 'Animal à plumes' },
+        { word: 'ORANGE', clue: 'Agrume sucré' },
+        { word: 'PALACE', clue: 'Hôtel très luxueux' },
+        { word: 'PANIER', clue: 'Récipient tressé' },
+        { word: 'PAPILLON', clue: 'Insecte ailé coloré' },
+        { word: 'PARFUM', clue: 'Senteur agréable' },
+        { word: 'PENSION', clue: 'Logement et repas' },
+        { word: 'PLANETE', clue: 'Corps céleste rond' },
+        { word: 'POISSON', clue: 'Vit dans l’eau' },
+        { word: 'PRAIRIE', clue: 'Champ d’herbe' },
+        { word: 'PRINTEMPS', clue: 'Saison des fleurs' },
+        { word: 'RAISIN', clue: 'Fruit de la vigne' },
+        { word: 'RIVIERE', clue: 'Cours d’eau naturelle' },
+        { word: 'SAVOIRS', clue: 'Connaissances acquises' },
+        { word: 'SILENCE', clue: 'Absence de bruit' },
+        { word: 'SOURIRE', clue: 'Signe de sympathie' },
+        { word: 'STATION', clue: 'Arrêt de transport' },
+        { word: 'THEATRE', clue: 'Lieu des pièces' },
+        { word: 'TOMATE', clue: 'Fruit rouge du potager' },
+        { word: 'TORTUE', clue: 'Reptile à carapace' },
+        { word: 'VILLAGE', clue: 'Petite commune rurale' },
+        { word: 'VIOLON', clue: 'Instrument à archet' },
+        { word: 'VOLCAN', clue: 'Montagne de lave' }
+      ];
+
+      /* =====================================================================
+         2. ÉTAT GLOBAL, STORAGE & UTILITAIRES
+      ===================================================================== */
+      const STORAGE_KEY = 'atelier_des_jeux_v3';
+      const DIFF_LABELS = { easy: 'Facile', medium: 'Moyen', hard: 'Difficile' };
+      const DIFF_ICONS = { easy: '🟢', medium: '🟡', hard: '🔴' };
+
+      let store = {
+        theme: 'light',
+        activeGame: 'crossword',
+        difficulties: {
+          crossword: 'medium',
+          arrowword: 'medium',
+          sudoku: 'medium',
+          mahjong: 'medium'
+        },
+        inputMode: 'keyboard', // 'keyboard' | 'handwriting'
+        hwSubMode: 'pad',      // 'pad' | 'ink'
+        hwInkTool: 'pen',      // 'pen' | 'eraser'
+        bestTimes: {},
+        saves: {},
+        inks: {}
+      };
+
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            store = {
+              ...store,
+              ...parsed,
+              difficulties: { ...store.difficulties, ...(parsed.difficulties || {}) },
+              bestTimes: { ...(parsed.bestTimes || {}) },
+              saves: parsed.saves || {},
+              inks: parsed.inks || {}
+            };
+          }
+        }
+      } catch (e) {}
+
+      function saveStore() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+        } catch (e) {}
+      }
+
+      function getDiff(gameName = store.activeGame) {
+        return store.difficulties[gameName] || 'medium';
+      }
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = a[i];
+          a[i] = a[j];
+          a[j] = tmp;
+        }
+        return a;
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      /* Timer */
+      let timerSeconds = 0;
+      let timerInterval = null;
+
+      function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      }
+
+      function startTimer(initial = 0) {
+        stopTimer();
+        timerSeconds = initial;
+        document.getElementById('timerDisplay').textContent = formatTime(timerSeconds);
+        timerInterval = setInterval(() => {
+          timerSeconds++;
+          document.getElementById('timerDisplay').textContent = formatTime(timerSeconds);
+          const cur = GAMES[store.activeGame];
+          if (cur && cur.state && !cur.state.completed) {
+            cur.state.elapsed = timerSeconds;
+            if (timerSeconds % 5 === 0) saveStore();
+          }
+        }, 1000);
+      }
+
+      function stopTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function showVictory(title, subtitle, recordKey) {
+        stopTimer();
+        const prev = store.bestTimes[recordKey];
+        if (prev === undefined || prev === null || timerSeconds < prev) {
+          store.bestTimes[recordKey] = timerSeconds;
+          saveStore();
+        }
+        document.getElementById('victoryTitle').textContent = title;
+        document.getElementById('victorySubtitle').textContent = subtitle;
+        document.getElementById('victoryTime').textContent = formatTime(timerSeconds);
+        document.getElementById('victoryBest').textContent =
+          store.bestTimes[recordKey] != null ? formatTime(store.bestTimes[recordKey]) : '--:--';
+        document.getElementById('victoryModal').classList.add('open');
+      }
+
+      function hideVictory() {
+        document.getElementById('victoryModal').classList.remove('open');
+      }
+
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', store.theme);
+        document.getElementById('themeBtn').textContent = store.theme === 'dark' ? '☀️' : '🌙';
+      }
+
+      function updateDifficultyUI() {
+        const diff = getDiff();
+        document.getElementById('difficultySelect').value = diff;
+        const badge = document.getElementById('difficultyBadge');
+        badge.className = 'diff-badge diff-' + diff;
+        badge.textContent = DIFF_ICONS[diff] + ' ' + DIFF_LABELS[diff];
+      }
+
+      /* =====================================================================
+         3. GÉNÉRATEUR PROCÉDURAL MOTS CROISÉS / FLÉCHÉS
+      ===================================================================== */
+      function generateCrosswordLayout(size, targetWords, forArrowword, diff) {
+        const grid = Array.from({ length: size }, () => Array(size).fill(null));
+        const placed = [];
+        const used = new Set();
+        const minStart = forArrowword ? 1 : 0;
+
+        const minLen = diff === 'hard' ? 4 : 3;
+        const maxLen = diff === 'easy'
+          ? Math.min(6, size - minStart)
+          : diff === 'hard'
+            ? Math.min(9, size - minStart)
+            : Math.min(7, size - minStart);
+
+        const pool = shuffle(DICT.filter(d => d.word.length >= minLen && d.word.length <= maxLen));
+        if (!pool.length) return { grid, placed };
+
+        function canPlace(word, r, c, dir) {
+          const dr = dir === 'V' ? 1 : 0;
+          const dc = dir === 'H' ? 1 : 0;
+
+          if (r < minStart || c < minStart) return false;
+          if (r + dr * (word.length - 1) >= size || c + dc * (word.length - 1) >= size) return false;
+
+          // Check before and after cell
+          const br = r - dr;
+          const bc = c - dc;
+          if (br >= 0 && bc >= 0 && grid[br][bc] !== null) return false;
+          const ar = r + dr * word.length;
+          const ac = c + dc * word.length;
+          if (ar < size && ac < size && grid[ar][ac] !== null) return false;
+
+          let intersections = 0;
+          for (let i = 0; i < word.length; i++) {
+            const rr = r + dr * i;
+            const cc = c + dc * i;
+            const ch = word[i];
+            if (grid[rr][cc] !== null) {
+              if (grid[rr][cc] !== ch) return false;
+              intersections++;
+            } else {
+              // Avoid parallel touching
+              if (dir === 'H') {
+                if ((rr > 0 && grid[rr - 1][cc] !== null) || (rr < size - 1 && grid[rr + 1][cc] !== null)) return false;
+              } else {
+                if ((cc > 0 && grid[rr][cc - 1] !== null) || (cc < size - 1 && grid[rr][cc + 1] !== null)) return false;
+              }
+            }
+          }
+          return placed.length === 0 ? true : intersections > 0;
+        }
+
+        function doPlace(entry, r, c, dir) {
+          const dr = dir === 'V' ? 1 : 0;
+          const dc = dir === 'H' ? 1 : 0;
+          for (let i = 0; i < entry.word.length; i++) {
+            grid[r + dr * i][c + dc * i] = entry.word[i];
+          }
+          placed.push({ word: entry.word, clue: entry.clue, r, c, dir });
+          used.add(entry.word);
+        }
+
+        // Seed first word near center
+        const first = pool.find(d => d.word.length >= 4 && d.word.length <= size - minStart - 1) || pool[0];
+        const sr = Math.max(minStart, Math.floor(size / 2));
+        const sc = Math.max(minStart, Math.floor((size - first.word.length) / 2));
+        doPlace(first, sr, sc, 'H');
+
+        // Iteratively intersect more words
+        for (let pass = 0; pass < 3 && placed.length < targetWords; pass++) {
+          for (let pIdx = 0; pIdx < pool.length && placed.length < targetWords; pIdx++) {
+            const entry = pool[pIdx];
+            if (used.has(entry.word)) continue;
+            let best = null;
+            for (const ex of placed) {
+              const newDir = ex.dir === 'H' ? 'V' : 'H';
+              for (let i = 0; i < ex.word.length; i++) {
+                const exCh = ex.word[i];
+                for (let j = 0; j < entry.word.length; j++) {
+                  if (entry.word[j] !== exCh) continue;
+                  const r = ex.dir === 'H' ? ex.r - j : ex.r + i;
+                  const c = ex.dir === 'H' ? ex.c + i : ex.c - j;
+                  if (canPlace(entry.word, r, c, newDir)) {
+                    best = { r, c, dir: newDir };
+                    break;
+                  }
+                }
+                if (best) break;
+              }
+              if (best) break;
+            }
+            if (best) doPlace(entry, best.r, best.c, best.dir);
+          }
+        }
+
+        return { grid, placed };
+      }
+
+      /* =====================================================================
+         4. JEU 1 : MOTS CROISÉS
+      ===================================================================== */
+      const CrosswordGame = {
+        state: null,
+
+        init(forceNew = false) {
+          const diff = getDiff('crossword');
+          if (!forceNew && store.saves.crossword && store.saves.crossword.difficulty === diff) {
+            this.state = store.saves.crossword;
+            startTimer(this.state.elapsed || 0);
+          } else {
+            this.generate(diff);
+          }
+          this.render();
+        },
+
+        generate(diff) {
+          const cfg = diff === 'easy'
+            ? { size: 9, targetWords: 11, starters: 4 }
+            : diff === 'hard'
+              ? { size: 13, targetWords: 20, starters: 0 }
+              : { size: 11, targetWords: 15, starters: 2 };
+
+          const layout = generateCrosswordLayout(cfg.size, cfg.targetWords, false, diff);
+          const numbers = Array.from({ length: cfg.size }, () => Array(cfg.size).fill(0));
+          const cluesH = [];
+          const cluesV = [];
+          const startMap = new Map();
+
+          layout.placed.forEach(p => {
+            const k = p.r + ',' + p.c;
+            if (!startMap.has(k)) startMap.set(k, []);
+            startMap.get(k).push(p);
+          });
+
+          let num = 1;
+          for (let r = 0; r < cfg.size; r++) {
+            for (let c = 0; c < cfg.size; c++) {
+              const k = r + ',' + c;
+              if (startMap.has(k)) {
+                numbers[r][c] = num;
+                startMap.get(k).forEach(p => {
+                  p.num = num;
+                  if (p.dir === 'H') cluesH.push(p);
+                  else cluesV.push(p);
+                });
+                num++;
+              }
+            }
+          }
+
+          const userGrid = Array.from({ length: cfg.size }, () => Array(cfg.size).fill(''));
+          if (cfg.starters > 0) {
+            const cells = [];
+            for (let r = 0; r < cfg.size; r++)
+              for (let c = 0; c < cfg.size; c++)
+                if (layout.grid[r][c]) cells.push([r, c]);
+            shuffle(cells).slice(0, cfg.starters).forEach(([r, c]) => {
+              userGrid[r][c] = layout.grid[r][c];
+            });
+          }
+
+          const first = cluesH[0] || cluesV[0];
+          this.state = {
+            difficulty: diff,
+            size: cfg.size,
+            solution: layout.grid,
+            userGrid,
+            numbers,
+            cluesH,
+            cluesV,
+            activeR: first ? first.r : 0,
+            activeC: first ? first.c : 0,
+            dir: first ? first.dir : 'H',
+            checked: false,
+            elapsed: 0,
+            completed: false
+          };
+          store.saves.crossword = this.state;
+          saveStore();
+          startTimer(0);
+        },
+
+        save() {
+          store.saves.crossword = this.state;
+          saveStore();
+        },
+
+        getActiveWord() {
+          const s = this.state;
+          const list = s.dir === 'H' ? s.cluesH : s.cluesV;
+          return list.find(p => {
+            if (p.dir === 'H') return s.activeR === p.r && s.activeC >= p.c && s.activeC < p.c + p.word.length;
+            return s.activeC === p.c && s.activeR >= p.r && s.activeR < p.r + p.word.length;
+          }) || null;
+        },
+
+        inputChar(ch) {
+          const s = this.state;
+          if (!s.solution[s.activeR] || !s.solution[s.activeR][s.activeC]) return;
+          s.userGrid[s.activeR][s.activeC] = ch.toUpperCase();
+          s.checked = false;
+          this.moveNext();
+          this.save();
+          this.render();
+          this.checkVictory();
+        },
+
+        backspace() {
+          const s = this.state;
+          if (s.userGrid[s.activeR][s.activeC]) {
+            s.userGrid[s.activeR][s.activeC] = '';
+          } else {
+            this.movePrev();
+            s.userGrid[s.activeR][s.activeC] = '';
+          }
+          s.checked = false;
+          this.save();
+          this.render();
+        },
+
+        moveNext() {
+          const s = this.state;
+          const dr = s.dir === 'V' ? 1 : 0;
+          const dc = s.dir === 'H' ? 1 : 0;
+          const nr = s.activeR + dr;
+          const nc = s.activeC + dc;
+          if (nr < s.size && nc < s.size && s.solution[nr][nc]) {
+            s.activeR = nr;
+            s.activeC = nc;
+          }
+        },
+
+        movePrev() {
+          const s = this.state;
+          const dr = s.dir === 'V' ? -1 : 0;
+          const dc = s.dir === 'H' ? -1 : 0;
+          const nr = s.activeR + dr;
+          const nc = s.activeC + dc;
+          if (nr >= 0 && nc >= 0 && s.solution[nr][nc]) {
+            s.activeR = nr;
+            s.activeC = nc;
+          }
+        },
+
+        checkVictory() {
+          const s = this.state;
+          for (let r = 0; r < s.size; r++)
+            for (let c = 0; c < s.size; c++)
+              if (s.solution[r][c] && s.userGrid[r][c] !== s.solution[r][c]) return false;
+          s.completed = true;
+          this.save();
+          showVictory(
+            'Mots Croisés réussis !',
+            'Niveau ' + DIFF_LABELS[s.difficulty] + ' • Toutes les lettres sont correctes.',
+            'crossword_' + s.difficulty
+          );
+          return true;
+        },
+
+        render() {
+          const s = this.state;
+          const layout = document.getElementById('gameLayout');
+          layout.classList.add('has-sidebar');
+          document.getElementById('sidebarCard').style.display = 'block';
+          document.getElementById('belowBoardControls').innerHTML = '';
+
+          document.getElementById('subLeft').innerHTML = `
+            <button id="cwDirBtn" type="button" class="btn">Direction : ${s.dir === 'H' ? 'Horizontal →' : 'Vertical ↓'}</button>
+            <button id="cwCheckBtn" type="button" class="btn">✓ Vérifier</button>
+            <button id="cwRevealBtn" type="button" class="btn">💡 Révéler lettre</button>
+          `;
+          document.getElementById('subRight').textContent =
+            DIFF_ICONS[s.difficulty] + ' ' + DIFF_LABELS[s.difficulty] + ' • ' + s.size + '×' + s.size + ' • ' + (s.cluesH.length + s.cluesV.length) + ' mots';
+
+          const activeWord = this.getActiveWord();
+          const banner = document.getElementById('activeClueBanner');
+          banner.style.display = 'flex';
+          banner.innerHTML = activeWord
+            ? `<span><strong>${activeWord.num}${activeWord.dir === 'H' ? 'H' : 'V'}.</strong> ${activeWord.clue} (${activeWord.word.length})</span>`
+            : '<span>Sélectionnez une case pour commencer</span>';
+
+          let html = `<div class="cw-grid" style="grid-template-columns: repeat(${s.size}, 1fr);">`;
+          for (let r = 0; r < s.size; r++) {
+            for (let c = 0; c < s.size; c++) {
+              if (!s.solution[r][c]) {
+                html += `<div class="cw-cell black"></div>`;
+              } else {
+                const isAct = r === s.activeR && c === s.activeC;
+                const inWord = activeWord && (
+                  activeWord.dir === 'H'
+                    ? r === activeWord.r && c >= activeWord.c && c < activeWord.c + activeWord.word.length
+                    : c === activeWord.c && r >= activeWord.r && r < activeWord.r + activeWord.word.length
+                );
+                const val = s.userGrid[r][c] || '';
+                const errCls = s.checked && val && val !== s.solution[r][c] ? ' error' : '';
+                const okCls = s.checked && val && val === s.solution[r][c] ? ' correct' : '';
+                const numHtml = s.numbers[r][c] ? `<span class="cw-num">${s.numbers[r][c]}</span>` : '';
+                html += `<div class="cw-cell${inWord ? ' in-word' : ''}${isAct ? ' active' : ''}${errCls}${okCls}" data-r="${r}" data-c="${c}">${numHtml}${val}</div>`;
+              }
+            }
+          }
+          html += `</div>`;
+          document.getElementById('boardContainer').innerHTML = html;
+
+          // Sidebar clues
+          const mkList = (list) => list.map(p => {
+            const act = activeWord && activeWord.num === p.num && activeWord.dir === p.dir ? ' active' : '';
+            return `<li class="clue-item${act}" data-r="${p.r}" data-c="${p.c}" data-dir="${p.dir}"><strong>${p.num}.</strong> ${p.clue}</li>`;
+          }).join('');
+
+          document.getElementById('sidebarContent').innerHTML = `
+            <div class="clues-panel">
+              <div class="clue-group"><h3>Horizontal</h3><ul class="clue-list">${mkList(s.cluesH)}</ul></div>
+              <div class="clue-group"><h3>Vertical</h3><ul class="clue-list">${mkList(s.cluesV)}</ul></div>
+            </div>
+          `;
+
+          // Events
+          document.querySelectorAll('#boardContainer .cw-cell[data-r]').forEach(el => {
+            el.addEventListener('click', () => {
+              const r = +el.dataset.r, c = +el.dataset.c;
+              if (s.activeR === r && s.activeC === c) s.dir = s.dir === 'H' ? 'V' : 'H';
+              else { s.activeR = r; s.activeC = c; }
+              this.save();
+              this.render();
+            });
+          });
+
+          document.querySelectorAll('.clue-item').forEach(el => {
+            el.addEventListener('click', () => {
+              s.activeR = +el.dataset.r;
+              s.activeC = +el.dataset.c;
+              s.dir = el.dataset.dir;
+              this.save();
+              this.render();
+            });
+          });
+
+          document.getElementById('cwDirBtn').onclick = () => {
+            s.dir = s.dir === 'H' ? 'V' : 'H';
+            this.render();
+          };
+          document.getElementById('cwCheckBtn').onclick = () => {
+            s.checked = true;
+            this.render();
+            if (!this.checkVictory()) showToast('Erreurs éventuelles affichées en rouge.');
+          };
+          document.getElementById('cwRevealBtn').onclick = () => {
+            if (s.solution[s.activeR][s.activeC]) {
+              s.userGrid[s.activeR][s.activeC] = s.solution[s.activeR][s.activeC];
+              s.checked = false;
+              this.save();
+              this.render();
+              this.checkVictory();
+            }
+          };
+
+          HandwritingUI.syncInkSize();
+        }
+      };
+
+      /* =====================================================================
+         5. JEU 2 : MOTS FLÉCHÉS
+      ===================================================================== */
+      const ArrowwordGame = {
+        state: null,
+
+        init(forceNew = false) {
+          const diff = getDiff('arrowword');
+          if (!forceNew && store.saves.arrowword && store.saves.arrowword.difficulty === diff) {
+            this.state = store.saves.arrowword;
+            startTimer(this.state.elapsed || 0);
+          } else {
+            this.generate(diff);
+          }
+          this.render();
+        },
+
+        generate(diff) {
+          const cfg = diff === 'easy'
+            ? { size: 9, targetWords: 10, starters: 3 }
+            : diff === 'hard'
+              ? { size: 12, targetWords: 18, starters: 0 }
+              : { size: 10, targetWords: 13, starters: 1 };
+
+          const layout = generateCrosswordLayout(cfg.size, cfg.targetWords, true, diff);
+          const clueCells = {};
+          layout.placed.forEach(p => {
+            const cr = p.dir === 'V' ? p.r - 1 : p.r;
+            const cc = p.dir === 'H' ? p.c - 1 : p.c;
+            const k = cr + ',' + cc;
+            if (!clueCells[k]) clueCells[k] = [];
+            clueCells[k].push({ clue: p.clue, dir: p.dir, r: p.r, c: p.c, len: p.word.length });
+          });
+
+          const userGrid = Array.from({ length: cfg.size }, () => Array(cfg.size).fill(''));
+          if (cfg.starters > 0) {
+            const cells = [];
+            for (let r = 0; r < cfg.size; r++)
+              for (let c = 0; c < cfg.size; c++)
+                if (layout.grid[r][c]) cells.push([r, c]);
+            shuffle(cells).slice(0, cfg.starters).forEach(([r, c]) => {
+              userGrid[r][c] = layout.grid[r][c];
+            });
+          }
+
+          const first = layout.placed[0];
+          this.state = {
+            difficulty: diff,
+            size: cfg.size,
+            solution: layout.grid,
+            userGrid,
+            clueCells,
+            placed: layout.placed,
+            activeR: first ? first.r : 1,
+            activeC: first ? first.c : 1,
+            dir: first ? first.dir : 'H',
+            checked: false,
+            elapsed: 0,
+            completed: false
+          };
+          store.saves.arrowword = this.state;
+          saveStore();
+          startTimer(0);
+        },
+
+        save() {
+          store.saves.arrowword = this.state;
+          saveStore();
+        },
+
+        getActiveWord() {
+          const s = this.state;
+          return s.placed.find(p => {
+            if (p.dir !== s.dir) return false;
+            if (p.dir === 'H') return s.activeR === p.r && s.activeC >= p.c && s.activeC < p.c + p.word.length;
+            return s.activeC === p.c && s.activeR >= p.r && s.activeR < p.r + p.word.length;
+          }) || s.placed.find(p => {
+            if (p.dir === 'H') return s.activeR === p.r && s.activeC >= p.c && s.activeC < p.c + p.word.length;
+            return s.activeC === p.c && s.activeR >= p.r && s.activeR < p.r + p.word.length;
+          }) || null;
+        },
+
+        inputChar(ch) {
+          const s = this.state;
+          if (!s.solution[s.activeR] || !s.solution[s.activeR][s.activeC]) return;
+          s.userGrid[s.activeR][s.activeC] = ch.toUpperCase();
+          s.checked = false;
+          const dr = s.dir === 'V' ? 1 : 0;
+          const dc = s.dir === 'H' ? 1 : 0;
+          if (s.activeR + dr < s.size && s.activeC + dc < s.size && s.solution[s.activeR + dr][s.activeC + dc]) {
+            s.activeR += dr;
+            s.activeC += dc;
+          }
+          this.save();
+          this.render();
+          this.checkVictory();
+        },
+
+        backspace() {
+          const s = this.state;
+          if (s.userGrid[s.activeR][s.activeC]) {
+            s.userGrid[s.activeR][s.activeC] = '';
+          } else {
+            const dr = s.dir === 'V' ? -1 : 0;
+            const dc = s.dir === 'H' ? -1 : 0;
+            if (s.activeR + dr >= 0 && s.activeC + dc >= 0 && s.solution[s.activeR + dr][s.activeC + dc]) {
+              s.activeR += dr;
+              s.activeC += dc;
+              s.userGrid[s.activeR][s.activeC] = '';
+            }
+          }
+          s.checked = false;
+          this.save();
+          this.render();
+        },
+
+        checkVictory() {
+          const s = this.state;
+          for (let r = 0; r < s.size; r++)
+            for (let c = 0; c < s.size; c++)
+              if (s.solution[r][c] && s.userGrid[r][c] !== s.solution[r][c]) return false;
+          s.completed = true;
+          this.save();
+          showVictory(
+            'Mots Fléchés réussis !',
+            'Niveau ' + DIFF_LABELS[s.difficulty] + ' • Grille complétée avec succès.',
+            'arrowword_' + s.difficulty
+          );
+          return true;
+        },
+
+        render() {
+          const s = this.state;
+          const layout = document.getElementById('gameLayout');
+          layout.classList.remove('has-sidebar');
+          document.getElementById('sidebarCard').style.display = 'none';
+          document.getElementById('belowBoardControls').innerHTML = '';
+
+          document.getElementById('subLeft').innerHTML = `
+            <button id="awDirBtn" type="button" class="btn">Direction : ${s.dir === 'H' ? 'Horizontal →' : 'Vertical ↓'}</button>
+            <button id="awCheckBtn" type="button" class="btn">✓ Vérifier</button>
+            <button id="awRevealBtn" type="button" class="btn">💡 Révéler lettre</button>
+          `;
+          document.getElementById('subRight').textContent =
+            DIFF_ICONS[s.difficulty] + ' ' + DIFF_LABELS[s.difficulty] + ' • ' + s.size + '×' + s.size;
+
+          const activeWord = this.getActiveWord();
+          const banner = document.getElementById('activeClueBanner');
+          banner.style.display = 'flex';
+          banner.innerHTML = activeWord
+            ? `<span>${activeWord.dir === 'H' ? '→' : '↓'} ${activeWord.clue} (${activeWord.word.length} lettres)</span>`
+            : '<span>Cliquez sur une case ou une définition fléchée</span>';
+
+          let html = `<div class="cw-grid" style="grid-template-columns: repeat(${s.size}, 1fr);">`;
+          for (let r = 0; r < s.size; r++) {
+            for (let c = 0; c < s.size; c++) {
+              const k = r + ',' + c;
+              if (s.solution[r][c]) {
+                const isAct = r === s.activeR && c === s.activeC;
+                const inWord = activeWord && (
+                  activeWord.dir === 'H'
+                    ? r === activeWord.r && c >= activeWord.c && c < activeWord.c + activeWord.word.length
+                    : c === activeWord.c && r >= activeWord.r && r < activeWord.r + activeWord.word.length
+                );
+                const val = s.userGrid[r][c] || '';
+                const errCls = s.checked && val && val !== s.solution[r][c] ? ' error' : '';
+                const okCls = s.checked && val && val === s.solution[r][c] ? ' correct' : '';
+                html += `<div class="cw-cell${inWord ? ' in-word' : ''}${isAct ? ' active' : ''}${errCls}${okCls}" data-r="${r}" data-c="${c}">${val}</div>`;
+              } else if (s.clueCells[k]) {
+                const items = s.clueCells[k].map(cl => {
+                  const short = cl.clue.length > 22 ? cl.clue.slice(0, 20) + '…' : cl.clue;
+                  return `<div class="aw-clue-item" data-r="${cl.r}" data-c="${cl.c}" data-dir="${cl.dir}" title="${cl.clue}">${short} ${cl.dir === 'H' ? '→' : '↓'}</div>`;
+                }).join('');
+                html += `<div class="cw-cell clue">${items}</div>`;
+              } else {
+                html += `<div class="cw-cell black"></div>`;
+              }
+            }
+          }
+          html += `</div>`;
+          document.getElementById('boardContainer').innerHTML = html;
+
+          document.querySelectorAll('#boardContainer .cw-cell[data-r]').forEach(el => {
+            el.addEventListener('click', () => {
+              const r = +el.dataset.r, c = +el.dataset.c;
+              if (s.activeR === r && s.activeC === c) s.dir = s.dir === 'H' ? 'V' : 'H';
+              else { s.activeR = r; s.activeC = c; }
+              this.save();
+              this.render();
+            });
+          });
+
+          document.querySelectorAll('.aw-clue-item').forEach(el => {
+            el.addEventListener('click', (e) => {
+              e.stopPropagation();
+              s.activeR = +el.dataset.r;
+              s.activeC = +el.dataset.c;
+              s.dir = el.dataset.dir;
+              this.save();
+              this.render();
+            });
+          });
+
+          document.getElementById('awDirBtn').onclick = () => { s.dir = s.dir === 'H' ? 'V' : 'H'; this.render(); };
+          document.getElementById('awCheckBtn').onclick = () => {
+            s.checked = true;
+            this.render();
+            if (!this.checkVictory()) showToast('Erreurs éventuelles affichées en rouge.');
+          };
+          document.getElementById('awRevealBtn').onclick = () => {
+            if (s.solution[s.activeR][s.activeC]) {
+              s.userGrid[s.activeR][s.activeC] = s.solution[s.activeR][s.activeC];
+              s.checked = false;
+              this.save();
+              this.render();
+              this.checkVictory();
+            }
+          };
+
+          HandwritingUI.syncInkSize();
+        }
+      };
+
+      /* =====================================================================
+         6. JEU 3 : SUDOKU (Générateur backtracking + Notes + Undo)
+      ===================================================================== */
+      const SudokuGame = {
+        state: null,
+
+        init(forceNew = false) {
+          const diff = getDiff('sudoku');
+          if (!forceNew && store.saves.sudoku && store.saves.sudoku.difficulty === diff) {
+            this.state = store.saves.sudoku;
+            startTimer(this.state.elapsed || 0);
+          } else {
+            this.generate(diff);
+          }
+          this.render();
+        },
+
+        solveBoard(board) {
+          for (let r = 0; r < 9; r++) {
+            for (let c = 0; c < 9; c++) {
+              if (board[r][c] === 0) {
+                const nums = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+                for (const n of nums) {
+                  if (this.isValid(board, r, c, n)) {
+                    board[r][c] = n;
+                    if (this.solveBoard(board)) return true;
+                    board[r][c] = 0;
+                  }
+                }
+                return false;
+              }
+            }
+          }
+          return true;
+        },
+
+        isValid(board, r, c, n) {
+          for (let i = 0; i < 9; i++) {
+            if (board[r][i] === n || board[i][c] === n) return false;
+          }
+          const br = Math.floor(r / 3) * 3;
+          const bc = Math.floor(c / 3) * 3;
+          for (let i = 0; i < 3; i++)
+            for (let j = 0; j < 3; j++)
+              if (board[br + i][bc + j] === n) return false;
+          return true;
+        },
+
+        generate(diff) {
+          const solution = Array.from({ length: 9 }, () => Array(9).fill(0));
+          this.solveBoard(solution);
+          const removeCount = diff === 'easy' ? 35 : diff === 'hard' ? 54 : 45;
+          const given = solution.map(row => row.slice());
+          const coords = shuffle(Array.from({ length: 81 }, (_, i) => [Math.floor(i / 9), i % 9]));
+          for (let i = 0; i < removeCount; i++) {
+            given[coords[i][0]][coords[i][1]] = 0;
+          }
+          const board = given.map(row => row.slice());
+          const notes = Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => []));
+
+          this.state = {
+            difficulty: diff,
+            solution,
+            given,
+            board,
+            notes,
+            notesMode: false,
+            activeR: 4,
+            activeC: 4,
+            history: [],
+            elapsed: 0,
+            completed: false
+          };
+          store.saves.sudoku = this.state;
+          saveStore();
+          startTimer(0);
+        },
+
+        save() {
+          store.saves.sudoku = this.state;
+          saveStore();
+        },
+
+        inputDigit(d) {
+          const s = this.state;
+          const r = s.activeR, c = s.activeC;
+          if (s.given[r][c] !== 0) return;
+
+          s.history.push({
+            r, c,
+            prevVal: s.board[r][c],
+            prevNotes: s.notes[r][c].slice()
+          });
+
+          if (d === 0) {
+            s.board[r][c] = 0;
+            s.notes[r][c] = [];
+          } else if (s.notesMode) {
+            const idx = s.notes[r][c].indexOf(d);
+            if (idx >= 0) s.notes[r][c].splice(idx, 1);
+            else s.notes[r][c].push(d);
+            s.notes[r][c].sort();
+          } else {
+            s.board[r][c] = d;
+            s.notes[r][c] = [];
+          }
+          this.save();
+          this.render();
+          this.checkVictory();
+        },
+
+        undo() {
+          const s = this.state;
+          if (!s.history.length) return;
+          const last = s.history.pop();
+          s.board[last.r][last.c] = last.prevVal;
+          s.notes[last.r][last.c] = last.prevNotes;
+          s.activeR = last.r;
+          s.activeC = last.c;
+          this.save();
+          this.render();
+        },
+
+        checkVictory() {
+          const s = this.state;
+          for (let r = 0; r < 9; r++)
+            for (let c = 0; c < 9; c++)
+              if (s.board[r][c] !== s.solution[r][c]) return false;
+          s.completed = true;
+          this.save();
+          showVictory(
+            'Sudoku résolu !',
+            'Niveau ' + DIFF_LABELS[s.difficulty] + ' • Bravo pour votre logique !',
+            'sudoku_' + s.difficulty
+          );
+          return true;
+        },
+
+        render() {
+          const s = this.state;
+          document.getElementById('gameLayout').classList.remove('has-sidebar');
+          document.getElementById('sidebarCard').style.display = 'none';
+          document.getElementById('activeClueBanner').style.display = 'none';
+
+          document.getElementById('subLeft').innerHTML = `
+            <button id="suNotesBtn" type="button" class="btn${s.notesMode ? ' btn-active' : ''}">✏️ Notes : ${s.notesMode ? 'ON' : 'OFF'}</button>
+            <button id="suUndoBtn" type="button" class="btn">↩ Annuler</button>
+            <button id="suHintBtn" type="button" class="btn">💡 Indice</button>
+          `;
+          document.getElementById('subRight').textContent =
+            DIFF_ICONS[s.difficulty] + ' ' + DIFF_LABELS[s.difficulty] + ' • 9×9';
+
+          const selVal = s.board[s.activeR][s.activeC];
+          const selBr = Math.floor(s.activeR / 3);
+          const selBc = Math.floor(s.activeC / 3);
+
+          let html = `<div class="su-grid">`;
+          for (let r = 0; r < 9; r++) {
+            for (let c = 0; c < 9; c++) {
+              const v = s.board[r][c];
+              const isGiven = s.given[r][c] !== 0;
+              const isAct = r === s.activeR && c === s.activeC;
+              const isRel = !isAct && (r === s.activeR || c === s.activeC || (Math.floor(r / 3) === selBr && Math.floor(c / 3) === selBc));
+              const isSame = !isAct && selVal !== 0 && v === selVal;
+              const isErr = !isGiven && v !== 0 && v !== s.solution[r][c];
+
+              const cls = [
+                'su-cell',
+                (c === 2 || c === 5) ? 'box-right' : '',
+                (r === 2 || r === 5) ? 'box-bottom' : '',
+                isGiven ? 'given' : '',
+                isRel ? 'related' : '',
+                isSame ? 'same-num' : '',
+                isAct ? 'active' : '',
+                isErr ? 'error' : ''
+              ].filter(Boolean).join(' ');
+
+              let inner = '';
+              if (v !== 0) {
+                inner = String(v);
+              } else if (s.notes[r][c].length) {
+                inner = '<div class="su-notes">' + [1,2,3,4,5,6,7,8,9].map(n => `<span>${s.notes[r][c].includes(n) ? n : ''}</span>`).join('') + '</div>';
+              }
+              html += `<div class="${cls}" data-r="${r}" data-c="${c}">${inner}</div>`;
+            }
+          }
+          html += `</div>`;
+          document.getElementById('boardContainer').innerHTML = html;
+
+          // Numpad
+          let pad = `<div class="numpad">`;
+          for (let n = 1; n <= 9; n++) pad += `<button type="button" class="btn su-num-btn" data-n="${n}">${n}</button>`;
+          pad += `<button type="button" class="btn su-num-btn" data-n="0">⌫</button></div>`;
+          document.getElementById('belowBoardControls').innerHTML = pad;
+
+          document.querySelectorAll('#boardContainer .su-cell').forEach(el => {
+            el.addEventListener('click', () => {
+              s.activeR = +el.dataset.r;
+              s.activeC = +el.dataset.c;
+              this.save();
+              this.render();
+            });
+          });
+
+          document.querySelectorAll('.su-num-btn').forEach(el => {
+            el.addEventListener('click', () => this.inputDigit(+el.dataset.n));
+          });
+
+          document.getElementById('suNotesBtn').onclick = () => {
+            s.notesMode = !s.notesMode;
+            this.render();
+          };
+          document.getElementById('suUndoBtn').onclick = () => this.undo();
+          document.getElementById('suHintBtn').onclick = () => {
+            if (s.given[s.activeR][s.activeC] === 0 && s.board[s.activeR][s.activeC] !== s.solution[s.activeR][s.activeC]) {
+              this.inputDigit(s.solution[s.activeR][s.activeC]);
+            } else {
+              showToast('Sélectionnez une case vide ou erronée.');
+            }
+          };
+
+          HandwritingUI.syncInkSize();
+        }
+      };
+
+      /* =====================================================================
+         7. JEU 4 : MAHJONG SOLITAIRE
+      ===================================================================== */
+      const MJ_FACES = [
+        { type: 'b1', sym: '🀐', sub: '1B', color: '#047857' },
+        { type: 'b2', sym: '🀑', sub: '2B', color: '#047857' },
+        { type: 'b3', sym: '🀒', sub: '3B', color: '#047857' },
+        { type: 'b4', sym: '🀓', sub: '4B', color: '#047857' },
+        { type: 'c1', sym: '🀙', sub: '1C', color: '#1d4ed8' },
+        { type: 'c2', sym: '🀚', sub: '2C', color: '#1d4ed8' },
+        { type: 'c3', sym: '🀛', sub: '3C', color: '#1d4ed8' },
+        { type: 'c4', sym: '🀜', sub: '4C', color: '#1d4ed8' },
+        { type: 'w1', sym: '🀇', sub: '1K', color: '#b91c1c' },
+        { type: 'w2', sym: '🀈', sub: '2K', color: '#b91c1c' },
+        { type: 'w3', sym: '🀉', sub: '3K', color: '#b91c1c' },
+        { type: 'w4', sym: '🀊', sub: '4K', color: '#b91c1c' },
+        { type: 'dr', sym: '中', sub: 'R', color: '#dc2626' },
+        { type: 'dg', sym: '發', sub: 'V', color: '#059669' },
+        { type: 'dw', sym: '🀆', sub: 'B', color: '#475569' },
+        { type: 'we', sym: '東', sub: 'E', color: '#1e293b' },
+        { type: 'ws', sym: '南', sub: 'S', color: '#1e293b' },
+        { type: 'ww', sym: '西', sub: 'O', color: '#1e293b' },
+        { type: 'wn', sym: '北', sub: 'N', color: '#1e293b' },
+        { type: 'f1', sym: '🌸', sub: 'FL', color: '#db2777' },
+        { type: 'f2', sym: '🍀', sub: 'TR', color: '#16a34a' },
+        { type: 'f3', sym: '☀️', sub: 'SO', color: '#d97706' },
+        { type: 'f4', sym: '🌙', sub: 'LU', color: '#4f46e5' },
+        { type: 'f5', sym: '🎋', sub: 'BA', color: '#0d9488' }
+      ];
+
+      const MahjongGame = {
+        state: null,
+
+        getLayoutCoords(name) {
+          const coords = [];
+          const rect = (x0, x1, y0, y1, z) => {
+            for (let y = y0; y <= y1; y++)
+              for (let x = x0; x <= x1; x++)
+                coords.push({ x, y, z });
+          };
+          if (name === 'bridge') {
+            rect(0, 1, 0, 4, 0);
+            rect(6, 7, 0, 4, 0);
+            rect(2, 5, 1, 3, 0);
+            rect(0, 7, 2, 2, 1);
+            return coords; // 40 tuiles
+          }
+          if (name === 'pyramid') {
+            rect(0, 7, 0, 5, 0);
+            rect(1, 6, 1, 4, 1);
+            rect(2, 5, 2, 3, 2);
+            return coords; // 80 tuiles
+          }
+          // classic / turtle
+          rect(0, 9, 0, 5, 0);
+          rect(1, 8, 1, 4, 1);
+          rect(2, 7, 2, 3, 2);
+          rect(4, 5, 2, 3, 3);
+          return coords; // 108 tuiles
+        },
+
+        init(forceNew = false) {
+          const diff = getDiff('mahjong');
+          if (!forceNew && store.saves.mahjong && store.saves.mahjong.difficulty === diff) {
+            this.state = store.saves.mahjong;
+            startTimer(this.state.elapsed || 0);
+          } else {
+            this.generate(diff);
+          }
+          this.render();
+        },
+
+        generate(diff) {
+          const layoutName = diff === 'easy' ? 'bridge' : diff === 'hard' ? 'classic' : 'pyramid';
+          const coords = this.getLayoutCoords(layoutName);
+          if (coords.length % 2 !== 0) coords.pop();
+
+          const pairCount = coords.length / 2;
+          const pool = [];
+          const shuffledFaces = shuffle(MJ_FACES);
+          for (let i = 0; i < pairCount; i++) {
+            const f = shuffledFaces[i % shuffledFaces.length];
+            pool.push(f, f);
+          }
+          const faces = shuffle(pool);
+          const tiles = coords.map((c, idx) => ({
+            id: idx, x: c.x, y: c.y, z: c.z,
+            type: faces[idx].type, sym: faces[idx].sym, sub: faces[idx].sub, color: faces[idx].color,
+            removed: false
+          }));
+
+          this.state = {
+            difficulty: diff,
+            layoutName,
+            tiles,
+            selectedId: null,
+            hintIds: [],
+            history: [],
+            hintsLeft: diff === 'easy' ? -1 : diff === 'hard' ? 2 : 5,
+            shufflesLeft: diff === 'easy' ? -1 : diff === 'hard' ? 1 : 3,
+            elapsed: 0,
+            completed: false
+          };
+          store.saves.mahjong = this.state;
+          saveStore();
+          startTimer(0);
+        },
+
+        save() {
+          store.saves.mahjong = this.state;
+          saveStore();
+        },
+
+        isFree(tile) {
+          if (tile.removed) return false;
+          const active = this.state.tiles.filter(t => !t.removed && t.id !== tile.id);
+          const hasAbove = active.some(t => t.z === tile.z + 1 && Math.abs(t.x - tile.x) < 1 && Math.abs(t.y - tile.y) < 1);
+          if (hasAbove) return false;
+          const left = active.some(t => t.z === tile.z && t.y === tile.y && t.x === tile.x - 1);
+          const right = active.some(t => t.z === tile.z && t.y === tile.y && t.x === tile.x + 1);
+          return !(left && right);
+        },
+
+        findPairs() {
+          const free = this.state.tiles.filter(t => this.isFree(t));
+          const pairs = [];
+          for (let i = 0; i < free.length; i++) {
+            for (let j = i + 1; j < free.length; j++) {
+              if (free[i].type === free[j].type) pairs.push([free[i], free[j]]);
+            }
+          }
+          return pairs;
+        },
+
+        render() {
+          const s = this.state;
+          document.getElementById('gameLayout').classList.remove('has-sidebar');
+          document.getElementById('sidebarCard').style.display = 'none';
+          document.getElementById('activeClueBanner').style.display = 'none';
+          document.getElementById('belowBoardControls').innerHTML = '';
+
+          const pairs = this.findPairs();
+          const hLabel = s.hintsLeft < 0 ? '∞' : s.hintsLeft;
+          const shLabel = s.shufflesLeft < 0 ? '∞' : s.shufflesLeft;
+
+          document.getElementById('subLeft').innerHTML = `
+            <button id="mjHintBtn" type="button" class="btn">💡 Indice (${hLabel})</button>
+            <button id="mjShuffleBtn" type="button" class="btn">🔀 Mélanger (${shLabel})</button>
+            <button id="mjUndoBtn" type="button" class="btn">↩ Annuler</button>
+          `;
+          document.getElementById('subRight').textContent =
+            DIFF_ICONS[s.difficulty] + ' ' + DIFF_LABELS[s.difficulty] + ' • ' +
+            (s.layoutName === 'bridge' ? 'Pont' : s.layoutName === 'pyramid' ? 'Pyramide' : 'Tortue') +
+            ' • ' + pairs.length + ' paire(s) libre(s)';
+
+          const maxX = Math.max(...s.tiles.map(t => t.x));
+          const maxY = Math.max(...s.tiles.map(t => t.y));
+          const tw = 48, th = 62, gap = 3;
+          const boardW = (maxX + 1) * (tw + gap) + 28;
+          const boardH = (maxY + 1) * (th + gap) + 28;
+
+          let html = `<div class="mj-board-wrap"><div class="mj-board" style="width:${boardW}px; height:${boardH}px;">`;
+          const sorted = s.tiles.slice().sort((a, b) => (a.z - b.z) || (a.y - b.y) || (a.x - b.x));
+          sorted.forEach(t => {
+            if (t.removed) return;
+            const free = this.isFree(t);
+            const sel = s.selectedId === t.id;
+            const hint = s.hintIds.includes(t.id);
+            const left = t.x * (tw + gap) - t.z * 5 + 14;
+            const top = t.y * (th + gap) - t.z * 6 + 16;
+            const zIndex = t.z * 20 + t.y + 1;
+            html += `<div class="mj-tile${free ? '' : ' blocked'}${sel ? ' selected' : ''}${hint ? ' hint' : ''}" data-id="${t.id}" style="left:${left}px; top:${top}px; z-index:${zIndex}; color:${t.color};">
+              <div class="mj-sym">${t.sym}</div>
+              <div class="mj-sub">${t.sub}</div>
+            </div>`;
+          });
+          html += `</div></div>`;
+          document.getElementById('boardContainer').innerHTML = html;
+
+          document.querySelectorAll('.mj-tile').forEach(el => {
+            el.addEventListener('click', () => {
+              const id = +el.dataset.id;
+              const tile = s.tiles.find(t => t.id === id);
+              if (!tile || !this.isFree(tile)) return;
+              s.hintIds = [];
+              if (s.selectedId === id) {
+                s.selectedId = null;
+              } else if (s.selectedId === null) {
+                s.selectedId = id;
+              } else {
+                const other = s.tiles.find(t => t.id === s.selectedId);
+                if (other && other.type === tile.type) {
+                  tile.removed = true;
+                  other.removed = true;
+                  s.history.push([tile.id, other.id]);
+                  s.selectedId = null;
+                  if (s.tiles.every(t => t.removed)) {
+                    s.completed = true;
+                    this.save();
+                    this.render();
+                    showVictory(
+                      'Mahjong terminé !',
+                      'Niveau ' + DIFF_LABELS[s.difficulty] + ' • Toutes les tuiles ont été retirées.',
+                      'mahjong_' + s.difficulty
+                    );
+                    return;
+                  }
+                } else {
+                  s.selectedId = id;
+                }
+              }
+              this.save();
+              this.render();
+            });
+          });
+
+          document.getElementById('mjHintBtn').onclick = () => {
+            if (s.hintsLeft === 0) return showToast('Plus d’indices disponibles.');
+            const ps = this.findPairs();
+            if (!ps.length) return showToast('Aucune paire libre, mélangez !');
+            if (s.hintsLeft > 0) s.hintsLeft--;
+            s.hintIds = [ps[0][0].id, ps[0][1].id];
+            s.selectedId = null;
+            this.save();
+            this.render();
+          };
+
+          document.getElementById('mjShuffleBtn').onclick = () => {
+            if (s.shufflesLeft === 0) return showToast('Plus de mélanges disponibles.');
+            if (s.shufflesLeft > 0) s.shufflesLeft--;
+            const active = s.tiles.filter(t => !t.removed);
+            const faces = shuffle(active.map(t => ({ type: t.type, sym: t.sym, sub: t.sub, color: t.color })));
+            active.forEach((t, i) => Object.assign(t, faces[i]));
+            s.selectedId = null;
+            s.hintIds = [];
+            this.save();
+            this.render();
+            showToast('Tuiles mélangées !');
+          };
+
+          document.getElementById('mjUndoBtn').onclick = () => {
+            if (!s.history.length) return;
+            const [a, b] = s.history.pop();
+            s.tiles.find(t => t.id === a).removed = false;
+            s.tiles.find(t => t.id === b).removed = false;
+            s.selectedId = null;
+            this.save();
+            this.render();
+          };
+
+          HandwritingUI.syncInkSize();
+        }
+      };
+
+      const GAMES = {
+        crossword: CrosswordGame,
+        arrowword: ArrowwordGame,
+        sudoku: SudokuGame,
+        mahjong: MahjongGame
+      };
+
+      /* =====================================================================
+         8. MODE MANUSCRIT (Ardoise hors ligne + Encre libre sur grille)
+      ===================================================================== */
+      const HandwritingUI = {
+        padCanvas: null,
+        padCtx: null,
+        inkCanvas: null,
+        inkCtx: null,
+        drawingPad: false,
+        drawingInk: false,
+        strokes: [],
+        currentStroke: [],
+        autoTimer: null,
+
+        init() {
+          this.padCanvas = document.getElementById('hwPad');
+          this.padCtx = this.padCanvas.getContext('2d');
+          this.inkCanvas = document.getElementById('inkOverlay');
+          this.inkCtx = this.inkCanvas.getContext('2d');
+
+          this.bindPadEvents();
+          this.bindInkEvents();
+          this.bindButtons();
+          this.syncUI();
+        },
+
+        bindButtons() {
+          document.getElementById('inputModeBtn').onclick = () => {
+            store.inputMode = store.inputMode === 'keyboard' ? 'handwriting' : 'keyboard';
+            saveStore();
+            this.syncUI();
+          };
+          document.getElementById('hwSubPadBtn').onclick = () => {
+            store.hwSubMode = 'pad';
+            saveStore();
+            this.syncUI();
+          };
+          document.getElementById('hwSubInkBtn').onclick = () => {
+            store.hwSubMode = 'ink';
+            saveStore();
+            this.syncUI();
+          };
+          document.getElementById('hwClearPadBtn').onclick = () => this.clearPad();
+          document.getElementById('hwRecognizeBtn').onclick = () => this.recognizeAndApply();
+          document.getElementById('hwPenBtn').onclick = () => {
+            store.hwInkTool = 'pen';
+            saveStore();
+            this.syncUI();
+          };
+          document.getElementById('hwEraserBtn').onclick = () => {
+            store.hwInkTool = 'eraser';
+            saveStore();
+            this.syncUI();
+          };
+          document.getElementById('hwClearInkBtn').onclick = () => {
+            store.inks[store.activeGame] = null;
+            saveStore();
+            this.inkCtx.clearRect(0, 0, this.inkCanvas.width, this.inkCanvas.height);
+            showToast('Encre effacée.');
+          };
+        },
+
+        syncUI() {
+          const isHW = store.inputMode === 'handwriting';
+          document.getElementById('inputModeIcon').textContent = isHW ? '✍️' : '⌨️';
+          document.getElementById('inputModeText').textContent = isHW ? 'Manuscrit' : 'Clavier';
+          document.getElementById('inputModeBtn').classList.toggle('btn-active', isHW);
+
+          document.getElementById('hwPanel').classList.toggle('open', isHW);
+          document.getElementById('hwSubPadBtn').classList.toggle('btn-active', store.hwSubMode === 'pad');
+          document.getElementById('hwSubInkBtn').classList.toggle('btn-active', store.hwSubMode === 'ink');
+          document.getElementById('hwPadArea').style.display = store.hwSubMode === 'pad' ? 'block' : 'none';
+          document.getElementById('hwPadControls').style.display = store.hwSubMode === 'pad' ? 'flex' : 'none';
+          document.getElementById('hwInkControls').style.display = store.hwSubMode === 'ink' ? 'flex' : 'none';
+          document.getElementById('hwPenBtn').classList.toggle('btn-active', store.hwInkTool === 'pen');
+          document.getElementById('hwEraserBtn').classList.toggle('btn-active', store.hwInkTool === 'eraser');
+
+          this.inkCanvas.classList.toggle('active', isHW && store.hwSubMode === 'ink');
+
+          if (isHW && store.hwSubMode === 'pad') {
+            setTimeout(() => this.resizePad(), 30);
+          }
+          this.syncInkSize();
+        },
+
+        resizePad() {
+          const rect = this.padCanvas.parentElement.getBoundingClientRect();
+          if (!rect.width) return;
+          this.padCanvas.width = rect.width;
+          this.padCanvas.height = rect.height;
+          this.redrawPad();
+        },
+
+        syncInkSize() {
+          const wrap = document.getElementById('boardWrap');
+          if (!wrap) return;
+          const rect = wrap.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          if (this.inkCanvas.width !== Math.round(rect.width) || this.inkCanvas.height !== Math.round(rect.height)) {
+            this.inkCanvas.width = Math.round(rect.width);
+            this.inkCanvas.height = Math.round(rect.height);
+          }
+          this.inkCtx.clearRect(0, 0, this.inkCanvas.width, this.inkCanvas.height);
+          const dataUrl = store.inks[store.activeGame];
+          if (dataUrl) {
+            const img = new Image();
+            img.onload = () => this.inkCtx.drawImage(img, 0, 0, this.inkCanvas.width, this.inkCanvas.height);
+            img.src = dataUrl;
+          }
+        },
+
+        getPos(canvas, e) {
+          const rect = canvas.getBoundingClientRect();
+          const pt = e.touches ? e.touches[0] : e;
+          return { x: pt.clientX - rect.left, y: pt.clientY - rect.top };
+        },
+
+        bindPadEvents() {
+          const c = this.padCanvas;
+          const start = (e) => {
+            e.preventDefault();
+            clearTimeout(this.autoTimer);
+            this.drawingPad = true;
+            this.currentStroke = [this.getPos(c, e)];
+          };
+          const move = (e) => {
+            if (!this.drawingPad) return;
+            e.preventDefault();
+            const p = this.getPos(c, e);
+            this.currentStroke.push(p);
+            this.redrawPad();
+          };
+          const end = () => {
+            if (!this.drawingPad) return;
+            this.drawingPad = false;
+            if (this.currentStroke.length > 1) this.strokes.push(this.currentStroke);
+            this.currentStroke = [];
+            this.redrawPad();
+            this.autoTimer = setTimeout(() => this.showSuggestions(), 280);
+          };
+          c.addEventListener('pointerdown', start);
+          c.addEventListener('pointermove', move);
+          window.addEventListener('pointerup', end);
+        },
+
+        redrawPad() {
+          const ctx = this.padCtx;
+          ctx.clearRect(0, 0, this.padCanvas.width, this.padCanvas.height);
+          ctx.strokeStyle = '#1f242d';
+          ctx.lineWidth = 6;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          const all = this.currentStroke.length ? [...this.strokes, this.currentStroke] : this.strokes;
+          all.forEach(st => {
+            if (!st.length) return;
+            ctx.beginPath();
+            ctx.moveTo(st[0].x, st[0].y);
+            for (let i = 1; i < st.length; i++) ctx.lineTo(st[i].x, st[i].y);
+            ctx.stroke();
+          });
+        },
+
+        clearPad() {
+          this.strokes = [];
+          this.currentStroke = [];
+          this.padCtx.clearRect(0, 0, this.padCanvas.width, this.padCanvas.height);
+          document.getElementById('hwSuggestions').innerHTML =
+            '<span style="font-size:0.84rem; color:var(--text-muted);">Dessinez une lettre (A–Z) ou un chiffre (1–9) pour le Sudoku.</span>';
+        },
+
+        // Simple local heuristic recognizer returning candidate characters
+        guessChars() {
+          const pts = this.strokes.flat();
+          if (pts.length < 3) return [];
+          const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+          const minX = Math.min(...xs), maxX = Math.max(...xs);
+          const minY = Math.min(...ys), maxY = Math.max(...ys);
+          const w = Math.max(1, maxX - minX);
+          const h = Math.max(1, maxY - minY);
+          const aspect = w / h;
+          const nStrokes = this.strokes.length;
+          const first = pts[0], last = pts[pts.length - 1];
+          const closed = Math.hypot(first.x - last.x, first.y - last.y) < Math.max(w, h) * 0.35;
+
+          if (store.activeGame === 'sudoku') {
+            if (aspect < 0.42) return ['1', '7', '4'];
+            if (closed && nStrokes === 1) return ['8', '6', '9', '3'];
+            if (nStrokes >= 2) return ['4', '7', '5', '2'];
+            if (last.y > first.y && last.x > first.x) return ['2', '3', '5', '6'];
+            return ['3', '5', '9', '2', '7'];
+          }
+
+          if (aspect < 0.35) return ['I', 'L', 'T', 'J'];
+          if (closed && nStrokes === 1) return ['O', 'C', 'D', 'Q', 'G'];
+          if (nStrokes >= 3) return ['E', 'A', 'F', 'H', 'N', 'M', 'Z'];
+          if (nStrokes === 2) return ['T', 'L', 'X', 'V', 'K', 'P', 'B', 'R'];
+          return ['C', 'S', 'U', 'V', 'L', 'M', 'W'];
+        },
+
+        showSuggestions() {
+          const guesses = this.guessChars();
+          if (!guesses.length) return;
+          const box = document.getElementById('hwSuggestions');
+          box.innerHTML = `<span style="font-size:0.82rem; color:var(--text-muted);">Choix :</span>` +
+            guesses.map(ch => `<button type="button" class="btn hw-pick" data-ch="${ch}">${ch}</button>`).join('') +
+            `<span style="font-size:0.78rem; color:var(--text-muted); margin-left:6px;">(${store.activeGame === 'sudoku' ? '1–9' : 'A–Z'})</span>`;
+          box.querySelectorAll('.hw-pick').forEach(btn => {
+            btn.onclick = () => this.applyChar(btn.dataset.ch);
+          });
+        },
+
+        recognizeAndApply() {
+          const guesses = this.guessChars();
+          if (!guesses.length) return showToast('Tracez d’abord un caractère sur l’ardoise.');
+          this.applyChar(guesses[0]);
+        },
+
+        applyChar(ch) {
+          if (store.activeGame === 'sudoku') {
+            SudokuGame.inputDigit(+ch);
+          } else if (store.activeGame === 'crossword') {
+            CrosswordGame.inputChar(ch);
+          } else if (store.activeGame === 'arrowword') {
+            ArrowwordGame.inputChar(ch);
+          }
+          this.clearPad();
+        },
+
+        bindInkEvents() {
+          const c = this.inkCanvas;
+          const ctx = this.inkCtx;
+          let last = null;
+          const start = (e) => {
+            if (store.inputMode !== 'handwriting' || store.hwSubMode !== 'ink') return;
+            e.preventDefault();
+            this.drawingInk = true;
+            last = this.getPos(c, e);
+          };
+          const move = (e) => {
+            if (!this.drawingInk) return;
+            e.preventDefault();
+            const p = this.getPos(c, e);
+            ctx.save();
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            if (store.hwInkTool === 'eraser') {
+              ctx.globalCompositeOperation = 'destination-out';
+              ctx.lineWidth = 18;
+            } else {
+              ctx.globalCompositeOperation = 'source-over';
+              ctx.strokeStyle = store.theme === 'dark' ? '#fbbf24' : '#1d4ed8';
+              ctx.lineWidth = 3;
+            }
+            ctx.beginPath();
+            ctx.moveTo(last.x, last.y);
+            ctx.lineTo(p.x, p.y);
+            ctx.stroke();
+            ctx.restore();
+            last = p;
+          };
+          const end = () => {
+            if (!this.drawingInk) return;
+            this.drawingInk = false;
+            try {
+              store.inks[store.activeGame] = c.toDataURL();
+              saveStore();
+            } catch (e) {}
+          };
+          c.addEventListener('pointerdown', start);
+          c.addEventListener('pointermove', move);
+          window.addEventListener('pointerup', end);
+        }
+      };
+
+      /* =====================================================================
+         9. NAVIGATION, CLAVIER & INITIALISATION
+      ===================================================================== */
+      function switchGame(name, forceNew = false) {
+        store.activeGame = name;
+        document.getElementById('gameSelect').value = name;
+        updateDifficultyUI();
+        if (forceNew) store.inks[name] = null;
+        saveStore();
+        hideVictory();
+        GAMES[name].init(forceNew);
+        HandwritingUI.syncUI();
+      }
+
+      document.getElementById('gameSelect').addEventListener('change', (e) => {
+        switchGame(e.target.value, false);
+      });
+
+      document.getElementById('difficultySelect').addEventListener('change', (e) => {
+        const diff = e.target.value;
+        store.difficulties[store.activeGame] = diff;
+        store.inks[store.activeGame] = null;
+        saveStore();
+        updateDifficultyUI();
+        hideVictory();
+        GAMES[store.activeGame].init(true);
+        HandwritingUI.syncUI();
+        showToast('Nouvelle partie en mode ' + DIFF_LABELS[diff] + ' !');
+      });
+
+      document.getElementById('newGameBtn').addEventListener('click', () => {
+        switchGame(store.activeGame, true);
+        showToast('Nouvelle grille générée !');
+      });
+
+      document.getElementById('themeBtn').addEventListener('click', () => {
+        store.theme = store.theme === 'dark' ? 'light' : 'dark';
+        saveStore();
+        applyTheme();
+      });
+
+      document.getElementById('victoryCloseBtn').addEventListener('click', hideVictory);
+      document.getElementById('victoryNewBtn').addEventListener('click', () => {
+        hideVictory();
+        switchGame(store.activeGame, true);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
+        const g = store.activeGame;
+        if (g === 'sudoku') {
+          if (e.key >= '1' && e.key <= '9') SudokuGame.inputDigit(+e.key);
+          else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') SudokuGame.inputDigit(0);
+          else if (e.key === 'ArrowUp') { SudokuGame.state.activeR = (SudokuGame.state.activeR + 8) % 9; SudokuGame.render(); }
+          else if (e.key === 'ArrowDown') { SudokuGame.state.activeR = (SudokuGame.state.activeR + 1) % 9; SudokuGame.render(); }
+          else if (e.key === 'ArrowLeft') { SudokuGame.state.activeC = (SudokuGame.state.activeC + 8) % 9; SudokuGame.render(); }
+          else if (e.key === 'ArrowRight') { SudokuGame.state.activeC = (SudokuGame.state.activeC + 1) % 9; SudokuGame.render(); }
+        } else if (g === 'crossword' || g === 'arrowword') {
+          const gameObj = g === 'crossword' ? CrosswordGame : ArrowwordGame;
+          if (/^[a-zA-Z]$/.test(e.key)) {
+            gameObj.inputChar(e.key);
+          } else if (e.key === 'Backspace') {
+            e.preventDefault();
+            gameObj.backspace();
+          }
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (store.inputMode === 'handwriting' && store.hwSubMode === 'pad') {
+          HandwritingUI.resizePad();
+        }
+        HandwritingUI.syncInkSize();
+      });
+
+      // Boot
+      applyTheme();
+      updateDifficultyUI();
+      HandwritingUI.init();
+      switchGame(store.activeGame, false);
+    })();
+  </script>
+</body>
+</html>
