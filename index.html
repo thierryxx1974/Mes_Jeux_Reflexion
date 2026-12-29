@@ -310,8 +310,16 @@
 
     .board-canvas-wrap {
       position: relative;
-      display: inline-block;
+      display: flex;
+      justify-content: center;
+      width: 100%;
       max-width: 100%;
+    }
+
+    #boardContainer {
+      width: 100%;
+      display: flex;
+      justify-content: center;
     }
 
     /* Ink overlay canvas for freehand writing */
@@ -494,28 +502,37 @@
     .su-grid {
       display: grid;
       grid-template-columns: repeat(9, 1fr);
-      width: min(100%, 450px);
+      grid-template-rows: repeat(9, 1fr);
+      width: 100%;
+      max-width: 460px;
       aspect-ratio: 1 / 1;
       border: 3px solid var(--text);
       border-radius: 8px;
-      overflow: hidden;
-      background: var(--border);
+      overflow: visible;
+      background: var(--text);
       margin: 0 auto;
+      box-sizing: border-box;
     }
 
     .su-cell {
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
       background: var(--cell-bg);
       border-right: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: clamp(1.05rem, 3.6vw, 1.55rem);
+      font-size: clamp(1rem, 2.8vw, 1.45rem);
       font-weight: 700;
+      line-height: 1;
       cursor: pointer;
       user-select: none;
       position: relative;
       color: var(--blue);
+      box-sizing: border-box;
     }
 
     .su-cell.box-right {
@@ -528,6 +545,10 @@
 
     .su-cell:nth-child(9n) {
       border-right: none;
+    }
+
+    .su-cell:nth-child(n + 73) {
+      border-bottom: none;
     }
 
     .su-cell.given {
@@ -546,6 +567,7 @@
     .su-cell.active {
       background: var(--cell-active);
       box-shadow: inset 0 0 0 2px var(--accent);
+      z-index: 2;
     }
 
     .su-cell.error {
@@ -556,10 +578,11 @@
     .su-notes {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
       width: 100%;
       height: 100%;
       padding: 2px;
-      font-size: 0.56rem;
+      font-size: clamp(0.46rem, 1.2vw, 0.62rem);
       font-weight: 600;
       color: var(--text-muted);
       align-items: center;
@@ -567,12 +590,19 @@
       line-height: 1;
     }
 
+    #belowBoardControls {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
     .numpad {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 8px;
-      margin-top: 12px;
-      width: min(100%, 450px);
+      margin: 14px auto 0;
+      width: 100%;
+      max-width: 460px;
     }
 
     .numpad .btn {
@@ -2002,7 +2032,7 @@
         generate(diff) {
           const solution = Array.from({ length: 9 }, () => Array(9).fill(0));
           this.solveBoard(solution);
-          const removeCount = diff === 'easy' ? 35 : diff === 'hard' ? 54 : 45;
+          const removeCount = diff === 'easy' ? 39 : diff === 'hard' ? 57 : 49;
           const given = solution.map(row => row.slice());
           const coords = shuffle(Array.from({ length: 81 }, (_, i) => [Math.floor(i / 9), i % 9]));
           for (let i = 0; i < removeCount; i++) {
